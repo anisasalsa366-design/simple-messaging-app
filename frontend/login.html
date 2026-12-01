@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Serene Messaging</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <main class="auth-container">
+
+        <section class="auth-decoration">
+            <div class="auth-brand">
+                <span class="brand-icon">S</span>
+                <span>Serene Messaging</span>
+            </div>
+
+            <div class="auth-message">
+                <h1>Welcome Back!</h1>
+                <p>
+                    Stay connected with the people who matter.
+                    Sign in and continue your conversations.
+                </p>
+            </div>
+
+            <div class="auth-footer">
+                Simple conversations, meaningful connections.
+            </div>
+        </section>
+
+        <section class="auth-form-container">
+            <form class="auth-form" id="loginForm">
+
+                <div class="auth-heading">
+                    <span>WELCOME BACK</span>
+                    <h2>Sign In</h2>
+                    <p>Enter your phone number to continue.</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        placeholder="Enter your phone number"
+                        required
+                    >
+                </div>
+
+                                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    Sign In
+                </button>
+
+                <p class="form-result" id="loginResult"></p>
+
+                <p class="auth-switch">
+                    Don't have an account?
+                    <a href="register.html">Create Account</a>
+                </p>
+
+            </form>
+        </section>
+
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/login.js"></script>
+</body>
+</html>

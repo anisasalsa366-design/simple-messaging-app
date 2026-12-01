@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serene Messaging</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="app-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="sidebar-header">
+                <div class="brand">
+                    <div class="brand-icon">S</div>
+                    <div>
+                        <h2>Serene</h2>
+                        <span>Messaging</span>
+                    </div>
+                </div>
+
+                <button type="button" class="icon-button" id="logoutButton" title="Logout">&#x23FB;</button>
+            </div>
+
+            <!-- MY PROFILE -->
+            <div class="my-profile">
+                <div class="avatar my-avatar" id="myAvatar">U</div>
+                <div class="profile-info">
+                    <h3 id="myProfileName">Loading...</h3>
+                    <p id="myProfilePhone"></p>
+                </div>
+            </div>
+
+            <!-- SEARCH -->
+            <div class="search-container">
+                <input
+                    type="text"
+                    id="contactSearch"
+                    placeholder="Search contacts..."
+                    autocomplete="off"
+                >
+            </div>
+
+            <!-- CONTACT HEADING -->
+            <div class="section-heading">
+                <h3>Contacts</h3>
+                <button type="button" class="new-chat-button" id="addContactButton" title="Add contact">+</button>
+            </div>
+
+            <!-- CONTACT LIST -->
+            <div class="contact-list" id="contactList">
+                <div class="contact-loading">Loading contacts...</div>
+            </div>
+
+            <!-- FOOTER -->
+            <div class="sidebar-footer">
+                <span>&copy; 2026 Serene Messaging</span>
+                <button type="button" class="link-danger" id="deleteAccountButton">Delete account</button>
+            </div>
+
+        </aside>
+
+
+        <!-- CHAT AREA -->
+        <main class="chat-area">
+
+            <header class="chat-header">
+                <div class="chat-user">
+                    <div class="avatar avatar-one" id="chatAvatar">?</div>
+                    <div>
+                        <h3 id="chatUserName">Select a contact</h3>
+                        <p id="chatUserStatus">No conversation selected</p>
+                    </div>
+                </div>
+
+                <div class="chat-actions">
+                    <button type="button" class="icon-button" id="editContactButton" title="Edit contact" hidden>&#x270E;</button>
+                    <button type="button" class="icon-button" id="deleteContactButton" title="Delete contact" hidden>&#x1F5D1;</button>
+                </div>
+            </header>
+
+            <section class="message-area" id="messageArea">
+                <div class="empty-chat">
+                    <p>Select a contact to start a conversation.</p>
+                </div>
+            </section>
+
+            <footer class="message-input-area">
+                <input
+                    type="text"
+                    id="messageInput"
+                    placeholder="Type a message..."
+                    autocomplete="off"
+                    disabled
+                >
+                <button type="button" class="send-button" id="sendButton" disabled>&#x27A4;</button>
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <!-- ADD / EDIT CONTACT MODAL -->
+    <div class="modal-overlay" id="contactModal">
+        <div class="modal-container">
+
+            <div class="modal-header">
+                <div>
+                    <h2 id="contactModalTitle">Add Contact</h2>
+                    <p>Save a name and phone number.</p>
+                </div>
+                <button type="button" class="modal-close" id="closeContactModal">&times;</button>
+            </div>
+
+            <form id="contactForm">
+
+                <div class="modal-form-group">
+                    <label for="contactName">Contact Name</label>
+                    <input type="text" id="contactName" placeholder="Enter contact name" required>
+                </div>
+
+                <div class="modal-form-group">
+                    <label for="contactPhone">Phone Number</label>
+                    <input type="tel" id="contactPhone" placeholder="Enter phone number" required>
+                </div>
+
+                <p class="form-result" id="contactFormResult"></p>
+
+                <div class="modal-actions">
+                    <button type="button" class="modal-cancel" id="cancelContactButton">Cancel</button>
+                    <button type="submit" class="modal-submit" id="submitContactButton">Add Contact</button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+
+    <!-- DELETE ACCOUNT MODAL -->
+    <div class="modal-overlay" id="deleteAccountModal">
+        <div class="modal-container">
+
+            <div class="modal-header">
+                <div>
+                    <h2>Delete Account</h2>
+                    <p>This permanently removes your account and contacts.</p>
+                </div>
+                <button type="button" class="modal-close" id="closeDeleteAccountModal">&times;</button>
+            </div>
+
+            <form id="deleteAccountForm">
+
+                <div class="modal-form-group">
+                    <label for="deletePassword">Confirm your password</label>
+                    <input type="password" id="deletePassword" placeholder="Enter your password" required>
+                </div>
+
+                <p class="form-result" id="deleteAccountResult"></p>
+
+                <div class="modal-actions">
+                    <button type="button" class="modal-cancel" id="cancelDeleteAccountButton">Cancel</button>
+                    <button type="submit" class="modal-submit modal-danger" id="submitDeleteAccountButton">Delete Account</button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+
+    <script src="js/config.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
