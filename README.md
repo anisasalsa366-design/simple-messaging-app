@@ -1,4 +1,4 @@
-# Serene Messaging — Simple Messaging App
+# Serene Messaging - Simple Messaging App
 
 Aplikasi pesan sederhana berbasis web untuk Praktikum Pemrograman Berbasis Platform (CPK 2, 3, dan 4).
 Frontend dan backend dipisahkan dan berkomunikasi lewat REST API (JSON) menggunakan `fetch`.
