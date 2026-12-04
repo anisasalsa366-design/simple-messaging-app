@@ -107,8 +107,5 @@ Status lain: 400 body tidak valid, 401 belum login, 403 password salah, 404 tida
 - [x] Kriteria 5 — Eager loading (tanpa JOIN), lazy loading gambar, pencegahan race condition (GET_LOCK + FOR UPDATE)
 - [x] Kriteria 6 — PWA (manifest, service worker, offline) & Firebase Cloud Messaging
 
-## Deklarasi Penggunaan Generative AI
-Estimasi keterlibatan AI (Claude): **±85%**. Rincian, contoh prompt kunci, dan evaluasi kode ada di [docs/ai-report.md](docs/ai-report.md).
-
 ## Developer
 Anisa Salsa Faradila (240602055)
