@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Controllers;
 
+use Lib\Validator;
+use Models\Chat;
 use Models\Contact;
+use Models\User;
 use function Lib\responseJson;
 
 class ContactController
 {
     // Memastikan pengguna sudah login, lalu mengembalikan ID-nya
-    private static function requireUserId(): int
+    private static function requireUserId(): string
     {
         if (session_status() !== PHP_SESSION_ACTIVE) {
             session_start();
@@ -23,7 +26,7 @@ class ContactController
             );
         }
 
-        return (int) $_SESSION['user_id'];
+        return (string) $_SESSION['user_id'];
     }
 
     // Membaca & memvalidasi body JSON untuk tambah/ubah kontak
@@ -44,13 +47,6 @@ class ContactController
         $contactName = is_string($contactName) ? trim($contactName) : '';
         $phone = is_string($phone) ? trim($phone) : '';
 
-        if ($contactName === '') {
-            responseJson(
-                statusCode: 422,
-                message: 'Contact name is required'
-            );
-        }
-
         if ($phone === '') {
             responseJson(
                 statusCode: 422,
@@ -58,14 +54,41 @@ class ContactController
             );
         }
 
-        if (!preg_match('/^[0-9+\-\s()]{5,20}$/', $phone)) {
+        // Nama tidak boleh kosong dan tidak boleh berisi angka
+        $nameError = Validator::nameError($contactName);
+        if ($nameError !== null) {
+            responseJson(statusCode: 422, message: $nameError);
+        }
+
+        // Nomor HP tidak boleh berisi huruf
+        $phoneError = Validator::phoneError($phone);
+        if ($phoneError !== null) {
+            responseJson(statusCode: 422, message: $phoneError);
+        }
+
+        $phone = Validator::cleanPhone($phone);
+
+        return [$contactName, $phone];
+    }
+
+    // Verifikasi relasi kontak: nomor harus milik pengguna terdaftar (dan bukan nomor sendiri)
+    private static function assertRegisteredPhone(string $userId, string $phone): void
+    {
+        $registered = User::findByPhone($phone);
+
+        if ($registered === null) {
             responseJson(
-                statusCode: 422,
-                message: 'Invalid phone number format'
+                statusCode: 404,
+                message: 'Phone number is not registered'
             );
         }
 
-        return [$contactName, $phone];
+        if ((string) $registered['id'] === $userId) {
+            responseJson(
+                statusCode: 422,
+                message: 'You cannot add your own phone number'
+            );
+        }
     }
 
     // CREATE - Menambahkan kontak
@@ -76,6 +99,8 @@ class ContactController
         [$contactName, $phone] = self::readContactInput();
 
         try {
+            self::assertRegisteredPhone($userId, $phone);
+
             $id = Contact::add($userId, $contactName, $phone);
 
             responseJson(
@@ -112,6 +137,25 @@ class ContactController
         try {
             $contacts = Contact::getAll($userId);
 
+            // Pesan terakhir + jumlah belum dibaca per kontak (gaya WhatsApp)
+            $summary = Chat::summaryFor($userId);
+
+            foreach ($contacts as &$contact) {
+                $contactUserId = (string) ($contact['contact_user_id'] ?? '');
+                $last = $summary['last'][$contactUserId] ?? null;
+
+                $contact['unread_count'] = $summary['unread'][$contactUserId] ?? 0;
+                $contact['last_message'] = $last === null ? null : [
+                    'text' => $last['message'],
+                    'has_image' => (bool) $last['has_image'],
+                    'from_me' => (string) $last['user_id'] === $userId,
+                    'created_at' => $last['created_at']
+                ];
+
+                unset($contact['contact_user_id']);
+            }
+            unset($contact);
+
             responseJson(
                 data: $contacts,
                 statusCode: 200,
@@ -143,6 +187,8 @@ class ContactController
                     message: 'Contact not found'
                 );
             }
+
+            self::assertRegisteredPhone($userId, $phone);
 
             Contact::update($userId, $contactId, $contactName, $phone);
 

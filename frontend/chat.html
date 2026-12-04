@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Serene Messaging</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#b89b72">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 </head>
 <body>
 
@@ -22,7 +26,11 @@
                     </div>
                 </div>
 
-                <button type="button" class="icon-button" id="logoutButton" title="Logout">&#x23FB;</button>
+                <div class="header-actions">
+                    <button type="button" class="icon-button" id="notifyTestButton" title="Send a test notification" hidden>&#x2709;</button>
+                    <button type="button" class="icon-button" id="notifyButton" title="Turn on notifications" hidden>&#x1F515;</button>
+                    <button type="button" class="icon-button" id="logoutButton" title="Logout">&#x23FB;</button>
+                </div>
             </div>
 
             <!-- MY PROFILE -->
@@ -90,6 +98,15 @@
 
             <footer class="message-input-area">
                 <input
+                    type="file"
+                    id="imageInput"
+                    accept="image/jpeg,image/png,image/gif,image/webp"
+                    hidden
+                >
+
+                <button type="button" class="attachment-button" id="imageButton" title="Send image" disabled>+</button>
+
+                <input
                     type="text"
                     id="messageInput"
                     placeholder="Type a message..."
@@ -125,7 +142,7 @@
 
                 <div class="modal-form-group">
                     <label for="contactPhone">Phone Number</label>
-                    <input type="tel" id="contactPhone" placeholder="Enter phone number" required>
+                    <input type="tel" id="contactPhone" inputmode="numeric" placeholder="Digits only, e.g. 081234567890" required>
                 </div>
 
                 <p class="form-result" id="contactFormResult"></p>
@@ -173,7 +190,40 @@
     </div>
 
 
+    <!-- SEND IMAGE MODAL (pratinjau + keterangan) -->
+    <div class="modal-overlay" id="imageModal">
+        <div class="modal-container">
+
+            <div class="modal-header">
+                <div>
+                    <h2>Send Image</h2>
+                    <p>Add a caption (optional).</p>
+                </div>
+                <button type="button" class="modal-close" id="closeImageModal">&times;</button>
+            </div>
+
+            <img class="image-preview" id="imagePreview" alt="Image preview">
+
+            <div class="modal-form-group">
+                <label for="imageCaption">Caption</label>
+                <input type="text" id="imageCaption" placeholder="Write a caption..." maxlength="2000" autocomplete="off">
+            </div>
+
+            <p class="form-result" id="imageModalResult"></p>
+
+            <div class="modal-actions">
+                <button type="button" class="modal-cancel" id="cancelImageButton">Cancel</button>
+                <button type="button" class="modal-submit" id="sendImageButton">Send</button>
+            </div>
+
+        </div>
+    </div>
+
+
+    <script src="firebase-config.js"></script>
     <script src="js/config.js"></script>
+    <script src="js/pwa.js"></script>
+    <script src="js/notifications.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>

@@ -1056,3 +1056,101 @@ body {
     margin-top: 14px;
     min-height: 16px;
 }
+
+
+/* =========================================
+   21. ADDITIONS - KRITERIA 3 (PROFILE PICTURE & CHAT IMAGE)
+========================================= */
+
+.avatar {
+    overflow: hidden;
+}
+
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.message-bubble img {
+    display: block;
+    max-width: 240px;
+    width: 100%;
+    border-radius: 10px;
+    margin-bottom: 6px;
+}
+
+.message-bubble p {
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+
+/* =========================================
+   22. ADDITIONS - CONTACT LIST GAYA WHATSAPP & IMAGE PREVIEW
+========================================= */
+
+.contact-info p {
+    font-size: 12px;
+}
+
+.contact-meta.has-unread > span:first-child {
+    color: #1fa855;
+    font-weight: 700;
+}
+
+.contact-meta .unread {
+    background: #1fa855;
+    min-width: 20px;
+    height: 20px;
+    width: auto;
+    padding: 0 6px;
+    font-size: 11px;
+    font-weight: 700;
+    box-sizing: border-box;
+}
+
+.image-preview {
+    display: block;
+    max-width: 100%;
+    max-height: 280px;
+    margin: 0 auto 16px;
+    border-radius: 12px;
+    object-fit: contain;
+}
+
+#imageModal .form-result {
+    margin-top: 14px;
+    min-height: 16px;
+}
+
+
+/* ==========================================
+   23. LAZY LOADING (Kriteria 5)
+   ========================================== */
+img.lazy {
+    background: #e3e6ea;
+}
+
+.message-bubble img.lazy {
+    min-width: 200px;
+    min-height: 150px;
+}
+
+
+/* ==========================================
+   24. NOTIFIKASI & TOMBOL HEADER (Kriteria 6)
+   ========================================== */
+.header-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.header-actions [hidden] {
+    display: none;
+}
+
+.icon-button.active {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+}

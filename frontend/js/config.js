@@ -10,3 +10,11 @@
 
 const API_BASE_URL =
     window.location.pathname.replace(/\/frontend\/[^/]*$/, '') + '/backend/api';
+
+// Alamat folder backend (untuk menampilkan gambar yang diunggah)
+const BACKEND_BASE_URL = API_BASE_URL.replace(/\/api$/, '');
+
+// Mengubah path relatif dari server (mis. "profiles/ab12.jpg") menjadi URL gambar
+function storageUrl(path) {
+    return `${BACKEND_BASE_URL}/storage/${path}`;
+}

@@ -1,10 +1,20 @@
-# Environment configuration
+# Environment configuration (gunakan backend/.env.example sebagai contoh)
 backend/.env
 
 # Dependencies
 backend/vendor/
 node_modules/
 
+# Gambar yang diunggah pengguna saat runtime
+backend/storage/*
+!backend/storage/.gitkeep
+!backend/storage/.htaccess
+
 # System files
 .DS_Store
 Thumbs.db
+
+# Kunci rahasia Firebase (service account) - JANGAN di-commit
+backend/secrets/*
+!backend/secrets/.htaccess
+!backend/secrets/README.md

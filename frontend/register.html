@@ -8,6 +8,10 @@
     <title>Register - Serene Messaging</title>
 
     <link rel="stylesheet" href="css/style.css">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#b89b72">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 </head>
 <body>
 
@@ -60,7 +64,8 @@
                         <input
                             type="tel"
                             id="phone"
-                            placeholder="Enter your phone number"
+                            inputmode="numeric"
+                            placeholder="Enter your phone number (digits only)"
                             required
                         >
                     </div>
@@ -78,11 +83,11 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="profilePicture">Profile Picture URL</label>
+                        <label for="profilePicture">Profile Picture (optional)</label>
                         <input
-                            type="text"
+                            type="file"
                             id="profilePicture"
-                            placeholder="Enter image URL (optional)"
+                            accept="image/jpeg,image/png,image/gif,image/webp"
                         >
                     </div>
 
@@ -106,6 +111,7 @@
     </div>
 
     <script src="js/config.js"></script>
+    <script src="js/pwa.js"></script>
     <script src="js/register.js"></script>
 
 </body>

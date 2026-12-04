@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Controllers;
 
+use Lib\ImageUpload;
+use Lib\Validator;
 use Models\User;
 use function Lib\responseJson;
 
@@ -11,67 +13,163 @@ class UserController
 {
     /**
      * Registrasi pengguna baru
+     * Menerima JSON (tanpa foto) atau multipart/form-data (dengan foto profil)
      */
     public static function register(): void
     {
-        // Membaca data JSON dari frontend
-        $input = file_get_contents('php://input');
+        $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
+        $isMultipart = stripos($contentType, 'multipart/form-data') === 0;
+        $profileFile = null;
 
-        if ($input === false) {
-            responseJson(
-                statusCode: 500,
-                message: 'Unable to read request body'
-            );
+        if ($isMultipart) {
+            // Body melebihi post_max_size: PHP mengosongkan $_POST dan $_FILES
+            if (empty($_POST) && empty($_FILES) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+                responseJson(statusCode: 413, message: 'Request is too large');
+            }
+
+            $data = $_POST;
+
+            if (
+                isset($_FILES['profile_picture'])
+                && $_FILES['profile_picture']['error'] !== UPLOAD_ERR_NO_FILE
+            ) {
+                $profileFile = $_FILES['profile_picture'];
+            }
+        } else {
+            $input = file_get_contents('php://input');
+
+            if ($input === false) {
+                responseJson(
+                    statusCode: 500,
+                    message: 'Unable to read request body'
+                );
+            }
+
+            $data = json_decode($input, true);
+
+            if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
+                responseJson(
+                    statusCode: 400,
+                    message: 'Request body must be a valid JSON object'
+                );
+            }
+
+            // Foto profil hanya boleh berupa file gambar (multipart), bukan teks/URL
+            $picture = $data['profile_picture'] ?? '';
+
+            if (!is_string($picture) || trim($picture) !== '') {
+                responseJson(
+                    statusCode: 422,
+                    message: 'Profile picture must be uploaded as an image file (multipart/form-data)'
+                );
+            }
         }
 
-        $data = json_decode($input, true);
-
-        if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
-            responseJson(
-                statusCode: 400,
-                message: 'Request body must be a valid JSON object'
-            );
-        }
-
-        // Mengambil data dari frontend
         $name = $data['name'] ?? null;
         $phone = $data['phone'] ?? null;
         $password = $data['password'] ?? null;
-        $profilePicture = $data['profile_picture'] ?? '';
 
-        // Validasi data
         if (
             !is_string($name) || trim($name) === '' ||
             !is_string($phone) || trim($phone) === '' ||
-            !is_string($password) || strlen($password) < 6 ||
-            !is_string($profilePicture)
+            !is_string($password) || $password === ''
         ) {
             responseJson(
                 statusCode: 422,
-                message: 'Name, phone, password (minimum 6 characters), and profile_picture are required'
+                message: 'Name, phone, and password are required'
             );
         }
 
-        try {
-            // Membuat hash password
-            $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+        // Validasi formulir: nama tanpa angka, nomor HP tanpa huruf
+        $nameError = Validator::nameError($name);
+        if ($nameError !== null) {
+            responseJson(statusCode: 422, message: $nameError);
+        }
 
-            // Menyimpan data pengguna dan hash password
+        $phoneError = Validator::phoneError($phone);
+        if ($phoneError !== null) {
+            responseJson(statusCode: 422, message: $phoneError);
+        }
+
+        if (strlen($password) < 6) {
+            responseJson(
+                statusCode: 422,
+                message: 'Password must be at least 6 characters'
+            );
+        }
+
+        // bcrypt hanya memakai 72 byte pertama: password lebih panjang ditolak
+        // agar tidak terpotong diam-diam
+        if (strlen($password) > 72) {
+            responseJson(
+                statusCode: 422,
+                message: 'Password must be at most 72 characters'
+            );
+        }
+
+        $picturePath = '';
+
+        // Nomor yang sudah terdaftar ditolak sebelum file disimpan
+        try {
+            if (User::findByPhone(Validator::cleanPhone($phone)) !== null) {
+                responseJson(
+                    statusCode: 409,
+                    message: 'Phone number is already registered'
+                );
+            }
+        } catch (\PDOException $e) {
+            error_log($e->getMessage());
+            responseJson(
+                statusCode: 500,
+                message: 'Registration failed. Please try again.'
+            );
+        }
+
+        // Validasi (413/415) dan simpan foto profil bila ada
+        if ($profileFile !== null) {
+            $picturePath = ImageUpload::store($profileFile, 'profiles');
+        }
+
+        try {
             $id = User::create([
                 'name' => trim($name),
-                'phone' => trim($phone),
-                'profile_picture' => trim($profilePicture),
-                'password_hash' => $passwordHash,
+                'phone' => Validator::cleanPhone($phone),
+                'profile_picture' => $picturePath,
+                'password_hash' => password_hash($password, PASSWORD_DEFAULT),
             ]);
 
             responseJson(
-                data: ['id' => $id],
+                data: ['id' => $id, 'profile_picture' => $picturePath],
                 statusCode: 201,
                 message: 'User registered successfully'
             );
 
+        } catch (\DomainException $e) {
+            // Nomor sudah dipakai pendaftaran lain yang selesai lebih dulu
+            if ($picturePath !== '') {
+                ImageUpload::delete($picturePath);
+            }
+
+            responseJson(
+                statusCode: 409,
+                message: 'Phone number is already registered'
+            );
+        } catch (\RuntimeException $e) {
+            if ($picturePath !== '') {
+                ImageUpload::delete($picturePath);
+            }
+
+            error_log($e->getMessage());
+            responseJson(
+                statusCode: 503,
+                message: 'Server is busy. Please try again.'
+            );
         } catch (\PDOException $e) {
-            // SQLSTATE 23000 = pelanggaran UNIQUE (nomor sudah terdaftar)
+            if ($picturePath !== '') {
+                ImageUpload::delete($picturePath);
+            }
+
+            // SQLSTATE 23000 = pelanggaran UNIQUE (dua pendaftaran bersamaan)
             if ($e->getCode() === '23000') {
                 responseJson(
                     statusCode: 409,
@@ -79,6 +177,7 @@ class UserController
                 );
             }
 
+            error_log($e->getMessage());
             responseJson(
                 statusCode: 500,
                 message: 'Registration failed. Please try again.'
@@ -127,7 +226,7 @@ class UserController
 
         try {
             // Mencari pengguna berdasarkan nomor telepon
-            $user = User::findByPhone(trim($phone));
+            $user = User::findByPhone(Validator::cleanPhone($phone));
 
             // Memeriksa password
             if (
@@ -158,7 +257,7 @@ class UserController
             session_regenerate_id(true);
 
             // Menyimpan identitas pengguna di session server
-            $_SESSION['user_id'] = (int) $user['id'];
+            $_SESSION['user_id'] = (string) $user['id'];
             $_SESSION['user_name'] = $user['name'];
 
             // Mengirim informasi pengguna tanpa password hash
@@ -201,7 +300,7 @@ class UserController
 
         try {
             // Mengambil data pengguna berdasarkan ID session
-            $user = User::findById((int) $_SESSION['user_id']);
+            $user = User::findById((string) $_SESSION['user_id']);
 
             if (!$user) {
                 $_SESSION = [];
@@ -283,7 +382,7 @@ class UserController
             );
         }
 
-        $userId = (int) $_SESSION['user_id'];
+        $userId = (string) $_SESSION['user_id'];
 
         $data = json_decode((string) file_get_contents('php://input'), true);
 

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#b89b72">
+    <title>Offline - Serene Messaging</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .offline { min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+                   justify-content: center; text-align: center; padding: 24px; gap: 12px; }
+        .offline p { color: var(--text-secondary); max-width: 360px; }
+        .offline button { margin-top: 8px; padding: 10px 22px; border: 0; border-radius: 10px;
+                          background: var(--primary); color: #fff; font-size: 15px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <main class="offline">
+        <div class="brand-icon">S</div>
+        <h1>Kamu sedang offline</h1>
+        <p>Serene butuh koneksi internet untuk mengirim dan menerima pesan. Sambungkan kembali, lalu coba lagi.</p>
+        <button type="button" onclick="location.reload()">Coba lagi</button>
+    </main>
+</body>
+</html>

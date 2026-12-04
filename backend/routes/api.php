@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Controllers\UserController;
 use Controllers\ChatController;
 use Controllers\ContactController;
+use Controllers\NotificationController;
 use Lib\Router;
 use function Lib\responseJson;
 use Lib\DB;
@@ -20,9 +21,14 @@ return static function (Router $router): void {
             $db = DB::getInstance();
             $db->query('SELECT 1');
         } catch (\PDOException $e) {
+            error_log('Health check: ' . $e->getMessage());
+
+            // Detail error (nama user DB, host, dsb.) hanya ditampilkan jika APP_DEBUG=true
+            $detail = getenv('APP_DEBUG') === 'true' ? ': ' . $e->getMessage() : '';
+
             responseJson(
                 data: ['ok' => false, 'database' => false],
-                message: 'Database connection failed: ' . $e->getMessage(),
+                message: 'Database connection failed' . $detail,
                 statusCode: 500
             );
             return;
@@ -90,4 +96,15 @@ return static function (Router $router): void {
     // Upload image
     $router->post('/api/chat/image', [ChatController::class, 'uploadImage']);
 
+    // Show image of a message (from database)
+    $router->get('/api/chat/images/{id}', [ChatController::class, 'image']);
+
+
+    // =====================================
+    // NOTIFIKASI PUSH (Firebase Cloud Messaging)
+    // =====================================
+
+    $router->post('/api/notifications/token', [NotificationController::class, 'saveToken']);
+    $router->delete('/api/notifications/token', [NotificationController::class, 'deleteToken']);
+    $router->post('/api/notifications/test', [NotificationController::class, 'test']);
 };
